@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ABA | AI Agents for Dental Clinics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.3;
+            overflow-x: hidden;
+        }
+
+        /* ФОН: сетка + частицы */
+        .bg-complex {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(circle at 30% 10%, #0a0a0a, #000000);
+            overflow: hidden;
+        }
+
+        .grid-bg {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: slowDrift 50s linear infinite;
+        }
+
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(80px, 80px); }
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            transition: transform 0.2s ease-out;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 2rem 4rem;
+        }
+
+        /* ШАПКА */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 6rem;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+        .logo .aba {
+            color: #ffffff;
+        }
+        .logo .by {
+            font-size: 0.8rem;
+            color: #777;
+            font-weight: 400;
+            margin-left: 0.5rem;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+        }
+        .nav-links a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .nav-links a:hover {
+            color: white;
+        }
+
+        /* ГЕРОЙ */
+        .hero {
+            margin-bottom: 7rem;
+        }
+        .hero .alert {
+            font-size: 0.9rem;
+            color: #ff4444;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        .hero h1 {
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            font-weight: 550;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            max-width: 950px;
+        }
+        .char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: charAppear 0.5s forwards;
+        }
+        @keyframes charAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .hero p {
+            font-size: 1.1rem;
+            color: #b0b0b0;
+            max-width: 600px;
+            margin-bottom: 2.2rem;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        .btn:hover::after {
+            width: 200px;
+            height: 200px;
+        }
+        .btn-primary {
+            background: #ffffff;
+            color: #000000;
+        }
+        .btn-primary:hover {
+            background: #e0e0e0;
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.35);
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-3px);
+        }
+
+        section {
+            margin: 6rem 0;
+        }
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 480;
+            letter-spacing: -0.02em;
+            border-left: 3px solid #fff;
+            padding-left: 1.2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* ВИДЕО */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            background: #000;
+        }
+        .video-wrapper video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            display: block;
+        }
+
+        /* КАЛЬКУЛЯТОР */
+        .calculator {
+            background: rgba(255,255,255,0.03);
+            border-radius: 32px;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .calc-row {
+            margin-bottom: 1.5rem;
+        }
+        .calc-row label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ccc;
+        }
+        input[type="range"] {
+            width: 100%;
+            background: #333;
+            height: 4px;
+            border-radius: 5px;
+            -webkit-appearance: none;
+        }
+        input[type="range"]:focus {
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+        }
+        .calc-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        .calc-result {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 1.3rem;
+        }
+        .calc-result span {
+            color: #4caf50;
+            font-weight: 700;
+        }
+
+        /* СТАТИСТИКА */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            text-align: center;
+        }
+        .stat-item {
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 1.5rem;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 550;
+        }
+        .stat-label {
+            color: #aaa;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        /* УСЛУГИ */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+        .service-card {
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 1.8rem;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .service-card:hover {
+            border-top-color: #fff;
+            transform: translateX(12px) scale(1.02);
+        }
+        .service-card h3 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+        }
+        .service-card p {
+            color: #9a9a9a;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* WHY ABA */
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+        }
+        .why-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 24px;
+        }
+        .why-item h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* КЕЙСЫ */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        .case-item {
+            background: rgba(255,255,255,0.02);
+            padding: 1.8rem;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+        .case-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-8px);
+        }
+        .case-city {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+        .case-item h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+        }
+        .case-result {
+            color: #4caf50;
+            font-weight: 500;
+            margin-top: 0.8rem;
+        }
+
+        /* ОТЗЫВЫ */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        .review {
+            background: rgba(255,255,255,0.02);
+            padding: 1.8rem;
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+        .review:hover {
+            transform: scale(1.02);
+            background: rgba(255,255,255,0.05);
+        }
+        .stars {
+            color: #ffc107;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .review-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #ddd;
+        }
+        .review-author {
+            margin-top: 1.2rem;
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        /* ЭТАПЫ */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+        .step {
+            border-left: 1px solid rgba(255,255,255,0.2);
+            padding-left: 1.2rem;
+            transition: 0.3s;
+        }
+        .step:hover {
+            border-left-color: #fff;
+            transform: translateX(6px);
+        }
+        .step-num {
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #aaa;
+        }
+
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 1.2rem 0;
+        }
+        .faq-question {
+            font-size: 1.2rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            transition: 0.2s;
+        }
+        .faq-question:hover {
+            color: #fff;
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            color: #aaa;
+            margin-top: 0.5rem;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 150px;
+        }
+
+        /* КОНТАКТЫ */
+        .contact-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin: 2rem 0 3rem;
+        }
+
+        /* ПОДВАЛ */
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #5a5a5a;
+        }
+
+        /* АНИМАЦИЯ ПРИ СКРОЛЛЕ */
+        .fade-scroll {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.7s ease;
+        }
+        .fade-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 1.5rem;
+            }
+            .navbar {
+                flex-direction: column;
+                margin-bottom: 3rem;
+            }
+            .section-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-complex">
+    <div class="grid-bg"></div>
+    <div class="particles" id="particles"></div>
+</div>
+
+<div class="container">
+    <div class="navbar">
+        <div class="logo">
+            <span class="aba">ABA</span>
+            <span class="by">by BYVON AI</span>
+        </div>
+        <div class="nav-links">
+            <a data-scroll="hero">Home</a>
+            <a data-scroll="services">Services</a>
+            <a data-scroll="cases">Case Studies</a>
+            <a data-scroll="faq">FAQ</a>
+        </div>
+    </div>
+
+    <div class="hero" id="hero">
+        <div class="alert">⚠️ YOUR COMPETITORS ARE ALREADY USING AI AGENTS. YOU'RE LOSING PATIENTS EVERY HOUR.</div>
+        <h1 id="animatedTitle"></h1>
+        <p>24/7 AI agents that reply in seconds, not days. Save 25+ hours/week and stop losing $3,000–$6,000 every week.</p>
+        <div class="button-group">
+            <a href="mailto:mihailkotlovskiy1@gmail.com" class="btn btn-primary" target="_blank">⟶ Contact Us</a>
+            <a href="#" class="btn btn-outline" data-scroll="video">⟸ Watch Demo</a>
+            <a href="https://t.me/BYVON" class="btn btn-outline" target="_blank">📱 Telegram</a>
+        </div>
+    </div>
+
+    <!-- ВИДЕО СЕКЦИЯ -->
+    <section class="fade-scroll" id="video">
+        <h2 class="section-title">How It Works</h2>
+        <div class="video-wrapper">
+            <video controls poster="">
+                <source src="demo.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </section>
+
+    <!-- КАЛЬКУЛЯТОР ПОТЕРЬ -->
+    <section class="fade-scroll">
+        <h2 class="section-title">Calculate Your Loss</h2>
+        <div class="calculator">
+            <div class="calc-row">
+                <label>Patients lost per week due to slow reply:</label>
+                <input type="range" id="lostPatients" min="2" max="10" value="5" step="1">
+                <div class="calc-value" id="lostValue">5 patients/week</div>
+            </div>
+            <div class="calc-row">
+                <label>Average check per patient ($):</label>
+                <input type="range" id="avgCheck" min="200" max="1000" value="400" step="50">
+                <div class="calc-value" id="checkValue">$400</div>
+            </div>
+            <div class="calc-result">
+                You lose approximately <span id="weeklyLoss">$2,000</span> every week.<br>
+                That's <span id="monthlyLoss">$8,000</span> per month.<br>
+                Our AI agent pays for itself in <span id="payback">3–5</span> days.
+            </div>
+        </div>
+    </section>
+
+    <section class="fade-scroll">
+        <div class="stats-grid">
+            <div class="stat-item"><div class="stat-number" data-count="24">0</div><div class="stat-label">/7 AI Support</div></div>
+            <div class="stat-item"><div class="stat-number" data-count="30">0</div><div class="stat-label">Hours Saved / Week</div></div>
+            <div class="stat-item"><div class="stat-number" data-count="6000">0</div><div class="stat-label">$/week saved per clinic</div></div>
+            <div class="stat-item"><div class="stat-number" data-count="100">0</div><div class="stat-label">Leads captured in Google Sheets</div></div>
+        </div>
+    </section>
+
+    <section class="fade-scroll" id="services">
+        <h2 class="section-title">What We Solve</h2>
+        <div class="services-grid">
+            <div class="service-card"><h3>⚡ 24/7 AI Agent</h3><p>Never miss a patient after hours or on weekends. Replies in 30 seconds.</p></div>
+            <div class="service-card"><h3>📞 Calls & Messages</h3><p>Automatic replies to every call, email, WhatsApp, Instagram. No more lost opportunities.</p></div>
+            <div class="service-card"><h3>📊 Google Sheets Integration</h3><p>Every lead is saved instantly. Full patient tracking without extra work.</p></div>
+            <div class="service-card"><h3>💰 Save $3,000–$6,000/week</h3><p>Stop losing 3–7 patients per week just because you replied too late.</p></div>
+        </div>
+    </section>
+
+    <!-- WHY ABA -->
+    <section class="fade-scroll">
+        <h2 class="section-title">Why ABA</h2>
+        <div class="why-grid">
+            <div class="why-item"><h3>⚡ 2x</h3><p>Faster implementation than competitors</p></div>
+            <div class="why-item"><h3>🇪🇺</h3><p>Proven in 5+ European countries</p></div>
+            <div class="why-item"><h3>📊</h3><p>Google Sheets integration included</p></div>
+        </div>
+    </section>
+
+    <section class="fade-scroll" id="cases">
+        <h2 class="section-title">Case Studies — Europe</h2>
+        <div class="cases-grid">
+            <div class="case-item"><div class="case-city">Germany — Munich</div><h4>München Dental Zentrum</h4><p>Lost 4–6 patients/week due to slow email replies. AI agent now handles all inquiries 24/7, logs every lead to Google Sheets.</p><div class="case-result">✅ 28h/week saved | +€4,500/week</div></div>
+            <div class="case-item"><div class="case-city">Poland — Warsaw</div><h4>Warsaw Smile Clinic</h4><p>Missed patient calls after 6 PM. AI agent now works 24/7, captures leads automatically.</p><div class="case-result">✅ 26h/week saved | +€3,800/week</div></div>
+            <div class="case-item"><div class="case-city">Belarus — Minsk</div><h4>Minsk Dental Care</h4><p>Response time was 8+ hours → lost deals. Now AI replies in 30 seconds.</p><div class="case-result">✅ 25h/week saved | +$2,500/week</div></div>
+            <div class="case-item"><div class="case-city">Russia — Moscow</div><h4>Moscow Advanced Dentistry</h4><p>Weekend leads were completely lost. AI agent now covers weekends + holidays.</p><div class="case-result">✅ 30h/week saved | +250,000₽/week</div></div>
+            <div class="case-item"><div class="case-city">Spain — Barcelona</div><h4>Barcelona Dental Studio</h4><p>No system for WhatsApp inquiries → chaos. Now AI sorts and logs every lead.</p><div class="case-result">✅ 27h/week saved | +€4,200/week</div></div>
+        </div>
+    </section>
+
+    <section class="fade-scroll">
+        <h2 class="section-title">Testimonials</h2>
+        <div class="reviews-grid">
+            <div class="review"><div class="stars">★★★★★</div><div class="review-text">"Мы теряли 5–6 пациентов каждую неделю, потому что никто не отвечал на звонки после 18:00. Их AI-агент теперь всё обрабатывает. Мы получили +$3,500 еженедельного дохода."</div><div class="review-author">— Dr. Alexey S., Minsk Dental Care (Belarus)</div></div>
+            <div class="review"><div class="stars">★★★★★</div><div class="review-text">"Время ответа сократилось с 8 часов до 30 секунд. Пациенты думают, что мы работаем 24/7. Лучшее решение для нашей клиники."</div><div class="review-author">— Dr. Michal W., Warsaw Smile Clinic (Poland)</div></div>
+            <div class="review"><div class="stars">★★★★★</div><div class="review-text">"Интеграция с Google Sheets сэкономила нам часы ручной работы. Каждый пациент теперь отслеживается автоматически."</div><div class="review-author">— Dr. Elena V., Moscow Advanced Dentistry (Russia)</div></div>
+        </div>
+    </section>
+
+    <section class="fade-scroll">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps">
+            <div class="step"><div class="step-num">01</div><div>We analyze your current patient loss</div></div>
+            <div class="step"><div class="step-num">02</div><div>AI agent is trained on your clinic</div></div>
+            <div class="step"><div class="step-num">03</div><div>Integration with calls, messages, Google Sheets</div></div>
+            <div class="step"><div class="step-num">04</div><div>You save 25+ hours and $4k+/week</div></div>
+        </div>
+    </section>
+
+    <section class="fade-scroll" id="faq">
+        <h2 class="section-title">FAQ</h2>
+        <div class="faq-item"><div class="faq-question">How fast can you launch? <span>+</span></div><div class="faq-answer">3–7 days depending on your clinic's setup.</div></div>
+        <div class="faq-item"><div class="faq-question">Do I need technical skills? <span>+</span></div><div class="faq-answer">No. We handle everything.</div></div>
+        <div class="faq-item"><div class="faq-question">What's the pricing? <span>+</span></div><div class="faq-answer">Contact us for a custom quote based on your needs.</div></div>
+        <div class="faq-item"><div class="faq-question">Do you work with clinics outside the US? <span>+</span></div><div class="faq-answer">Yes, we work globally. English support 24/7.</div></div>
+    </section>
+
+    <section class="fade-scroll">
+        <h2 class="section-title">Contact Us</h2>
+        <div class="contact-buttons">
+            <a href="mailto:mihailkotlovskiy1@gmail.com" class="btn btn-primary" target="_blank">📧 mihailkotlovskiy1@gmail.com</a>
+            <a href="https://t.me/BYVON" class="btn btn-outline" target="_blank">📱 Telegram — @BYVON</a>
+            <a href="#" class="btn btn-outline" data-scroll="hero">⟶ Back to top</a>
+        </div>
+    </section>
+
+    <div class="footer">
+        <div>ABA — Agency Byvon AI | AI Agents for Dental Clinics</div>
+        <div><a href="mailto:mihailkotlovskiy1@gmail.com" style="color:#aaa;">Email</a> | <a href="https://t.me/BYVON" target="_blank" style="color:#aaa;">Telegram</a></div>
+    </div>
+</div>
+
+<script>
+    // Анимация появления букв
+    const title = "Stop Losing Patients.\nStart Growing.";
+    const containerTitle = document.getElementById("animatedTitle");
+    containerTitle.innerHTML = "";
+    for (let char of title) {
+        if (char === "\n") {
+            containerTitle.appendChild(document.createElement("br"));
+        } else {
+            let span = document.createElement("span");
+            span.classList.add("char");
+            span.textContent = char;
+            containerTitle.appendChild(span);
+        }
+    }
+    const chars = document.querySelectorAll(".char");
+    chars.forEach((ch, i) => {
+        if (ch.tagName !== "BR") {
+            ch.style.animationDelay = `${i * 0.03}s`;
+        }
+    });
+
+    // Частицы
+    const particlesContainer = document.getElementById('particles');
+    const particles = [];
+    for (let i = 0; i < 80; i++) {
+        let p = document.createElement('div');
+        p.classList.add('particle');
+        let size = Math.random() * 3 + 1;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.opacity = Math.random() * 0.4 + 0.1;
+        p.style.animation = `floatParticle ${8 + Math.random() * 10}s infinite ease-in-out`;
+        particlesContainer.appendChild(p);
+        particles.push(p);
+    }
+    document.addEventListener('mousemove', (e) => {
+        const mouseX = e.clientX / window.innerWidth;
+        const mouseY = e.clientY / window.innerHeight;
+        particles.forEach(p => {
+            const speed = 15;
+            const dx = (mouseX - 0.5) * speed;
+            const dy = (mouseY - 0.5) * speed;
+            p.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+    });
+    const styleSheet = document.createElement('style');
+    styleSheet.textContent = `@keyframes floatParticle { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }`;
+    document.head.appendChild(styleSheet);
+
+    // Калькулятор
+    const lostSlider = document.getElementById('lostPatients');
+    const checkSlider = document.getElementById('avgCheck');
+    const lostValue = document.getElementById('lostValue');
+    const checkValue = document.getElementById('checkValue');
+    const weeklyLossSpan = document.getElementById('weeklyLoss');
+    const monthlyLossSpan = document.getElementById('monthlyLoss');
+    const paybackSpan = document.getElementById('payback');
+
+    function updateCalculator() {
+        const lost = parseInt(lostSlider.value);
+        const check = parseInt(checkSlider.value);
+        const weekly = lost * check;
+        const monthly = weekly * 4;
+        lostValue.innerText = lost + ' patients/week';
+        checkValue.innerText = '$' + check;
+        weeklyLossSpan.innerText = '$' + weekly.toLocaleString();
+        monthlyLossSpan.innerText = '$' + monthly.toLocaleString();
+        const paybackDays = Math.ceil(500 / (weekly / 7));
+        paybackSpan.innerText = paybackDays + '–' + (paybackDays + 2);
+    }
+    lostSlider.addEventListener('input', updateCalculator);
+    checkSlider.addEventListener('input', updateCalculator);
+    updateCalculator();
+
+    // Счётчики
+    const counters = document.querySelectorAll('[data-count]');
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+                const target = parseInt(el.getAttribute('data-count'));
+                let current = 0;
+                const increment = target / 40;
+                const update = () => {
+                    current += increment;
+                    if (current < target) {
+                        el.innerText = Math.floor(current);
+                        requestAnimationFrame(update);
+                    } else {
+                        el.innerText = target;
+                    }
+                };
+                update();
+                counterObserver.unobserve(el);
+            }
+        });
+    }, { threshold: 0.5 });
+    counters.forEach(c => counterObserver.observe(c));
+
+    // Анимация при скролле
+    const fadeElements = document.querySelectorAll('.fade-scroll');
+    const scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            } else {
+                entry.target.classList.remove('visible');
+            }
+        });
+    }, { threshold: 0.2 });
+    fadeElements.forEach(el => scrollObserver.observe(el));
+
+    // Плавный скролл
+    document.querySelectorAll('[data-scroll]').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('data-scroll');
+            const target = document.getElementById(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    // FAQ
+    document.querySelectorAll('.faq-item').forEach(item => {
+        const q = item.querySelector('.faq-question');
+        q.addEventListener('click', () => {
+            item.classList.toggle('open');
+        });
+    });
+</script>
+</body>
+</html>
